@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com">
 <title>AutismVision: autism detection from facial images with deep learning</title>
-<meta name="description" content="A Bennett University project on autism detection from facial images using CNNs, with a live detection demo, an explanation heatmap and a webcam gaze experiment.">
+<meta name="description" content="A project on autism detection from facial images using CNNs, with a live detection demo, an explanation heatmap and a webcam gaze experiment.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -18,7 +18,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem('av-theme') 
 <header class="wrap bar">
   <a class="logo" href="#top"><span>Autism</span>Vision</a>
   <nav aria-label="Main">
-    <a href="#detect">Detection</a><a href="#gaze">Gaze lab</a><a href="#method">Method</a><a href="#papers">Papers</a><a href="#team">Team</a>
+    <a href="#detect">Detection</a><a href="#gaze">Gaze lab</a><a href="#method">Method</a><a href="#papers">Papers</a>
   </nav>
   <button id="theme" class="btn small" type="button">Dark mode</button>
 </header>
@@ -28,7 +28,6 @@ try { document.documentElement.dataset.theme = localStorage.getItem('av-theme') 
   <div>
     <h1>Autism detection from facial images with deep learning</h1>
     <p class="lead">AutismVision finds a face, scores it with a convolutional neural network and shows which regions drove the score. A second experiment tracks where you look.</p>
-    <p>A Computer Science project at Bennett University.</p>
     <p class="actions"><a class="btn dark" href="#detect">Run detection</a><a class="btn line" href="#gaze">Open the gaze lab</a></p>
   </div>
   <canvas id="mesh" role="img" aria-label="Rotating wireframe of the 468-point face mesh used to locate the face"></canvas>
@@ -188,16 +187,6 @@ try { document.documentElement.dataset.theme = localStorage.getItem('av-theme') 
   </div>
 </section>
 
-<section id="team" class="wrap">
-  <h2>The team</h2>
-  <p class="sub">Mentored by Laxman Singh.</p>
-  <ul class="team">
-    <li><img src="assets/team/dev.jpg" alt="" loading="lazy" width="300" height="360"><strong>Dev Vishnu Srivastav</strong>Data scientist</li>
-    <li><img src="assets/team/arindam.jpg" alt="" loading="lazy" width="300" height="360"><strong>Arindam Rawat</strong>Developer</li>
-    <li><img src="assets/team/hitanshu.jpg" alt="" loading="lazy" width="300" height="360"><strong>Hitanshu Singh</strong>Developer</li>
-    <li><img src="assets/team/sid.jpg" alt="" loading="lazy" width="300" height="360"><strong>Siddharth Bansal</strong>ML engineer</li>
-  </ul>
-</section>
 </main>
 
 <footer>

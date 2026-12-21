@@ -159,11 +159,8 @@ th { text-align: left; font-weight: 500; color: var(--ink); }
 #papers h3 ~ p { margin-top: 12px; }
 #papers .papers p { margin-top: 0; }
 
-.team { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 36px; }
-.team img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 6; object-fit: cover; object-position: 50% 30%; border-radius: 8px; margin-bottom: 14px; }
-.team strong { display: block; font-weight: 600; }
 
-footer { background: var(--tint); padding-block: 48px; }
+footer { border-top: 1px solid var(--line); background: var(--tint); padding-block: 48px; }
 .credit { font-size: .88rem; margin-top: 20px; }
 
 .gauge .low b { left: 0; right: auto; }
@@ -172,7 +169,6 @@ footer { background: var(--tint); padding-block: 48px; }
   .hero, .split, .split.even { grid-template-columns: 1fr; gap: 40px; }
   .lab { grid-template-columns: 1fr; gap: 32px; }
   .input { max-width: 460px; width: 100%; margin-inline: auto; }
-  .team { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
   .wrap { width: calc(100% - 36px); }

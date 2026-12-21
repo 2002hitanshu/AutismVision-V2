@@ -1,6 +1,6 @@
 # AutismVision V2
 
-Autism detection from facial images with deep learning. A Bennett University college project.
+Autism detection from facial images with deep learning. A college project.
 The original 2024 version and the training notebooks are in [AutismVision](https://github.com/2002hitanshu/AutismVision).
 
 Live site: https://2002hitanshu.github.io/AutismVision-V2/
