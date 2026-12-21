@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://raw.githubusercontent.com">
+<title>AutismVision: autism detection from facial images with deep learning</title>
+<meta name="description" content="A Bennett University project on autism detection from facial images using CNNs, with a live detection demo, an explanation heatmap and a webcam gaze experiment.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem('av-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#detect">Skip to the detection demo</a>
+<header class="wrap bar">
+  <a class="logo" href="#top"><span>Autism</span>Vision</a>
+  <nav aria-label="Main">
+    <a href="#detect">Detection</a><a href="#gaze">Gaze lab</a><a href="#method">Method</a><a href="#papers">Papers</a><a href="#team">Team</a>
+  </nav>
+  <button id="theme" class="btn small" type="button">Dark mode</button>
+</header>
+
+<main id="top">
+<section class="hero wrap">
+  <div>
+    <h1>Autism detection from facial images with deep learning</h1>
+    <p class="lead">AutismVision finds a face, scores it with a convolutional neural network and shows which regions drove the score. A second experiment tracks where you look.</p>
+    <p>A Computer Science project at Bennett University.</p>
+    <p class="actions"><a class="btn dark" href="#detect">Run detection</a><a class="btn line" href="#gaze">Open the gaze lab</a></p>
+  </div>
+  <canvas id="mesh" role="img" aria-label="Rotating wireframe of the 468-point face mesh used to locate the face"></canvas>
+</section>
+
+<section id="detect" class="tint">
+  <div class="wrap">
+    <h2>Autism detection demo</h2>
+    <p class="sub">Use a clear, front-facing photo. It is processed in this browser and never uploaded. The first run downloads about 65 MB.</p>
+    <div class="lab">
+      <div class="input">
+        <div id="drop">
+          <div id="stage">
+            <canvas id="view" role="img" aria-label="Your photo with the detected face mesh"></canvas>
+            <video id="cam" playsinline muted hidden></video>
+            <p class="hint">Drop a photo here, or paste one</p>
+          </div>
+          <label class="row">Who is in the photo? <select id="who"><option value="adult">An adult</option><option value="child">A child</option></select></label>
+          <label class="btn pick">Choose a photo<input id="file" type="file" accept="image/*"></label>
+          <button id="cam-btn" class="btn line wide" type="button">Use the webcam</button>
+        </div>
+        <progress id="bar" max="1" value="0" hidden aria-label="Analysis progress"></progress>
+        <p id="status" role="status">Add a photo to start the analysis.</p>
+      </div>
+
+      <div class="output">
+        <div id="waiting"><p>The result will appear here, with a heatmap of the regions that mattered.</p></div>
+        <div id="result" hidden>
+          <p id="stamp"></p>
+          <h3 id="verdict"></h3>
+          <p id="meaning"></p>
+          <div id="gauge" class="gauge" aria-hidden="true"><i id="needle"><b>This photo</b></i></div>
+          <div class="ends"><span id="end-lo"></span><span id="end-hi"></span></div>
+          <div class="after">
+            <h4>Does this mean autism?</h4>
+            <p id="answer"></p>
+            <p><strong>A picture cannot predict autism.</strong> Only trained professionals can identify it, from behaviour and development.</p>
+          </div>
+          <h4>What the model looked at</h4>
+          <div class="pair">
+            <figure><canvas id="input" role="img" aria-label="Face crop given to the network"></canvas><figcaption>The face it was given</figcaption></figure>
+            <figure><canvas id="why" role="img" aria-label="Heatmap of influential regions"></canvas><figcaption><span class="sw warm"></span>raised the score <span class="sw cool"></span>lowered it</figcaption></figure>
+          </div>
+          <details id="details">
+            <summary>Technical details</summary>
+            <p id="numbers"></p>
+            <h4>Cover-the-face test</h4>
+            <p id="covered"></p>
+          </details>
+          <button id="report" class="btn line" type="button">Save as PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gaze" class="wrap">
+  <div class="split even">
+    <div>
+      <h2>Gaze lab: people or patterns?</h2>
+      <p class="sub">Two scenes play side by side for 24 seconds, dancing characters and moving shapes. Your webcam follows your eyes and measures which one holds them.</p>
+      <p>The setup follows <a href="https://doi.org/10.1001/archgenpsychiatry.2010.113">Pierce and colleagues (2011)</a>, who found that some autistic toddlers looked much longer at moving geometric patterns than at other children.</p>
+      <p class="actions"><button id="gaze-start" class="btn dark" type="button">Start with the webcam</button><button id="gaze-mouse" class="btn line" type="button">Try it with the mouse</button></p>
+      <p id="gaze-msg" role="status"></p>
+    </div>
+    <canvas id="gaze-preview" role="img" aria-label="The two scenes: dancing cartoon children and moving hexagons"></canvas>
+    <div id="gaze-out" hidden>
+      <h3>Where you looked</h3>
+      <div class="share" aria-hidden="true"><span id="g-social"></span><span id="g-geo"></span></div>
+      <div class="ends strong"><span id="g-social-n"></span><span id="g-geo-n"></span></div>
+      <canvas id="g-time" role="img" aria-label="Timeline of which scene was watched"></canvas>
+      <div class="ends"><span>Start</span><span>24 s</span></div>
+      <p id="g-facts"></p>
+      <p class="after"><strong>This does not indicate autism either.</strong> The study used clinical eye trackers with toddlers aged 14 to 42 months. A webcam can only tell left from right, and results from older children or adults mean nothing here.</p>
+    </div>
+  </div>
+</section>
+
+<section id="inside" class="tint">
+  <div class="wrap">
+    <h2>Inside VGG16 and VGG19</h2>
+    <p class="sub">These are the two networks our project compared. Run them on the face from your analysis and see what each stage picks out. This downloads about 35 MB once.</p>
+    <div class="vggbar">
+      <canvas id="vgg-input" hidden role="img" aria-label="Picture the networks will process"></canvas>
+      <button id="vgg-run" class="btn dark" type="button" disabled>Run both networks</button>
+      <p>No analysis yet? <button id="cat" class="link" type="button">Use a cat photo</button></p>
+      <p id="vgg-msg" role="status"></p>
+    </div>
+    <div id="layers" hidden>
+      <div class="seg" role="group" aria-label="Stage">
+        <button type="button" data-block="1">Stage 1</button><button type="button" data-block="2">Stage 2</button><button type="button" data-block="3">Stage 3</button><button type="button" data-block="4">Stage 4</button><button type="button" data-block="5">Stage 5</button>
+      </div>
+      <p id="note"></p>
+      <h3>VGG16</h3><p class="meta" id="vgg16-meta"></p><div class="maps" id="vgg16"></div>
+      <h3>VGG19</h3><p class="meta" id="vgg19-meta"></p><div class="maps" id="vgg19"></div>
+      <p class="key"><span aria-hidden="true"></span>Dark is weak, pale is strong. Each map is scaled to its own range.</p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="wrap">
+  <h2>Method and results</h2>
+  <div class="split even top">
+    <div>
+      <h3>How we trained</h3>
+      <p>We fine-tuned VGG16 and VGG19 from ImageNet weights on 2,286 face images, with 254 more for validation. Each network ends in global max pooling, a 512-unit layer, 50% dropout and one sigmoid output.</p>
+      <p>Training ran for 10 epochs in batches of 12, using SGD at a learning rate of 0.001 with random rotation, shift, zoom and flips.</p>
+    </div>
+    <div>
+      <h3>How the live demo works</h3>
+      <p>MediaPipe locates 468 face points and crops the face. A <a href="https://github.com/0525hhgus/Detect-Autism-from-Facial-Images">published MobileNet classifier</a> scores eight versions of the crop, because our VGG weights were not saved after training.</p>
+      <p>The heatmap hides 81 patches of the face in turn and records how far the score moves each time.</p>
+    </div>
+  </div>
+  <h3>Why adult scores are calibrated</h3>
+  <p>The published model was trained on children. We ran it on 400 adults from <a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_lfw_people.html">Labeled Faces in the Wild</a>, and it called 70% of them autistic. The demo now ranks an adult against 300 of those people. On the other 100, 3 scored above the 97.5th percentile, close to the 2.5% expected. Ranks from 95.7 to 99.3 are shown as too close to call, because 300 people cannot fix that limit exactly.</p>
+  <p>This cuts false alarms. It does not show that the model can recognise autism.</p>
+  <div class="scroll">
+  <table class="data">
+    <caption>Our networks on 300 test images, half from each class</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">VGG16</th><th scope="col">VGG19</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Accuracy</th><td>86.3% (259 of 300)</td><td>84.0% (252 of 300)</td></tr>
+      <tr><th scope="row">Sensitivity</th><td>84.7% (127 of 150)</td><td>86.7% (130 of 150)</td></tr>
+      <tr><th scope="row">Specificity</th><td>88.0% (132 of 150)</td><td>81.3% (122 of 150)</td></tr>
+      <tr><th scope="row">Precision</th><td>87.6% (127 of 145)</td><td>82.3% (130 of 158)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>These figures are recalculated from the predictions saved in our notebooks. Our written report quotes about 73% for VGG16 and 70% for VGG19.</p>
+  <p class="links"><a href="https://github.com/2002hitanshu/AutismVision/blob/main/Autism_detection_vgg16.ipynb">VGG16 notebook</a><a href="https://github.com/2002hitanshu/AutismVision/blob/main/Autism_detection_vgg19.ipynb">VGG19 notebook</a><a href="https://www.youtube.com/watch?v=IQbAcho5sKI">Project video</a></p>
+</section>
+
+<section id="papers" class="tint">
+  <div class="wrap">
+    <h2>What the research says</h2>
+    <p class="sub">Computer vision can support autism screening when it measures behaviour. The evidence for single face photos is much weaker.</p>
+
+    <h3>Measuring behaviour</h3>
+    <ul class="papers">
+      <li><a href="https://doi.org/10.1001/jama.2023.13295">Jones et al., JAMA, 2023</a><p>Eye tracking of 475 children aged 16 to 30 months at six US clinics. It agreed with expert diagnosis at 71.0% sensitivity and 80.7% specificity.</p></li>
+      <li><a href="https://doi.org/10.1038/s41591-023-02574-3">Perochon et al., Nature Medicine, 2023</a><p>A tablet app used computer vision on the behaviour of 475 toddlers. It reached 87.8% sensitivity and 80.8% specificity.</p></li>
+      <li><a href="https://doi.org/10.1016/j.biopsych.2015.03.032">Pierce et al., Biological Psychiatry, 2016</a><p>Looking at geometric images over 69% of the time had 98% specificity but only 21% sensitivity, so most autistic toddlers did not show it.</p></li>
+      <li><a href="https://doi.org/10.5220/0007402601030112">Carette et al., HEALTHINF, 2019</a><p>Turned eye-tracking scanpaths into images and classified them. This paper is part of our literature review.</p></li>
+    </ul>
+
+    <h3>Classifying face photos</h3>
+    <ul class="papers">
+      <li><a href="https://ceur-ws.org/Vol-4361/paper7.pdf">Molchanova et al., CEUR-WS, 2026</a><p>On 2,926 web-collected photos, a model scored 0.785 on standardised faces and 0.776 with the face hidden. Our cover-the-face test is based on this idea.</p></li>
+      <li><a href="https://doi.org/10.3390/brainsci16101129">Akter et al., Brain Sciences, 2021</a> <em>Retracted 2026</em><p>Proposed an improved MobileNet for detecting autism from face photos. The journal has withdrawn it.</p></li>
+      <li><a href="https://doi.org/10.1155/2023/9893015">Alsaade and Alzahrani, 2022</a> <em>Retracted 2023</em><p>Applied deep learning to autism detection in Computational Intelligence and Neuroscience. The journal has withdrawn it.</p></li>
+    </ul>
+
+    <h3>What limits our own model</h3>
+    <p>The image counts and file names in our notebooks match a public Kaggle set of web photos whose diagnoses were never verified. <a href="https://www.thetransmitter.org/retraction/exclusive-springer-nature-retracts-removes-nearly-40-publications-that-trained-neural-networks-on-bonkers-dataset/">Springer Nature has retracted or removed nearly 40 publications that used it</a>. Our next step would be clinically confirmed data, collected with consent, and behaviour as well as faces.</p>
+    <p>If you have a question about a child, speak to a paediatrician. The <a href="https://www.mchatscreen.com/">M-CHAT-R/F</a> is an established questionnaire for toddlers.</p>
+  </div>
+</section>
+
+<section id="team" class="wrap">
+  <h2>The team</h2>
+  <p class="sub">Mentored by Laxman Singh.</p>
+  <ul class="team">
+    <li><img src="assets/team/dev.jpg" alt="" loading="lazy" width="300" height="360"><strong>Dev Vishnu Srivastav</strong>Data scientist</li>
+    <li><img src="assets/team/arindam.jpg" alt="" loading="lazy" width="300" height="360"><strong>Arindam Rawat</strong>Developer</li>
+    <li><img src="assets/team/hitanshu.jpg" alt="" loading="lazy" width="300" height="360"><strong>Hitanshu Singh</strong>Developer</li>
+    <li><img src="assets/team/sid.jpg" alt="" loading="lazy" width="300" height="360"><strong>Siddharth Bansal</strong>ML engineer</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a class="logo" href="#top"><span>Autism</span>Vision</a></p>
+    <p class="links"><a href="https://2002hitanshu.github.io/AutismVision/">Original 2024 site</a><a href="https://github.com/2002hitanshu/AutismVision-V2">Source code</a></p>
+    <p class="credit">College research project, not a medical device. VGG weights by the Visual Geometry Group, Oxford (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), via Keras. Face tracking by Google MediaPipe (Apache 2.0). Cat photo by Stefan van der Walt (CC0).</p>
+  </div>
+</footer>
+
+<div id="room" role="dialog" aria-modal="true" aria-label="Gaze experiment" hidden>
+  <canvas id="scene" hidden></canvas>
+  <div id="prompt" aria-live="polite"></div>
+  <video id="gaze-cam" playsinline muted></video>
+  <button id="stop" class="btn line" type="button">Stop</button>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
